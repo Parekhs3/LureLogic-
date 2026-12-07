@@ -419,14 +419,14 @@ async function registration(db, request, env, wantsAdmin) {
     }
   }
   if (!validEmail(email)) errors.email = 'Enter a valid email address.';
-  const phoneMatch = /^\((\d{3})\)\s*-(\d{3})-\s*(\d{4})$/.exec(phone);
-  if (!phoneMatch) errors.phone = 'Use the format (201) -555- 0142.';
+  const phoneMatch = /^(?:\+?1[ .-]*)?(?:\((\d{3})\)|(\d{3}))[ .-]*(\d{3})[ .-]*(\d{4})$/.exec(phone);
+  if (!phoneMatch) errors.phone = 'Enter a 10-digit phone number, such as (201) 555-0142.';
   const missing = passwordRules.filter(([test]) => !test(password));
   if (missing.length) errors.password = missing.map(([, message]) => message).join(' ');
   if (Object.keys(errors).length) fail(400, 'Check the highlighted fields.', errors);
   const salt = random();
   const result = await query(db, 'INSERT INTO accounts (id, first, last, email, phone, password_hash, salt, role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
-    crypto.randomUUID(), first, last, email, '(' + phoneMatch[1] + ') -' + phoneMatch[2] + '- ' + phoneMatch[3], await derive(password, salt), salt, wantsAdmin ? 'admin' : 'learner', stamp()).run();
+    crypto.randomUUID(), first, last, email, '(' + (phoneMatch[1] ?? phoneMatch[2]) + ') -' + phoneMatch[3] + '- ' + phoneMatch[4], await derive(password, salt), salt, wantsAdmin ? 'admin' : 'learner', stamp()).run();
   if (!result.meta.changes) {
     if (wantsAdmin && await query(db, "SELECT 1 FROM accounts WHERE role = 'admin'").first()) fail(409, 'An administrator has already been set up. Sign in with that account.');
     fail(409, 'This email address is already registered.', { email: 'Use a different email address or sign in.' });

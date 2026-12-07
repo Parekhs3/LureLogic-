@@ -99,26 +99,12 @@ function setCookie(cookie) {
   try { sessionStorage.setItem(sessionKey,memoryCookie); } catch { /* Keep the session for this tab. */ }
 }
 
-function safeRegistration(options) {
-  const value = JSON.parse(options.body);
-  if (!/^[^@\s]+@(?:example\.(?:com|net|org|test))$/i.test(String(value.email ?? '').trim())) {
-    return Response.json({message:'Use a fictional address such as avery@example.test.',fields:{email:'Use a fictional address ending in @example.test.'}},{status:400});
-  }
-  if (value.phone !== samplePhone) {
-    return Response.json({message:'Use the sample phone number shown in the form.',fields:{phone:'Enter (201) -555- 0142.'}},{status:400});
-  }
-  return null;
-}
-
 async function perform(path, options) {
   const role = path.startsWith('classroom-role/') ? path.split('/')[1] : null;
   if (role) {
     if (!Object.hasOwn(sampleAccounts,role)) return Response.json({message:'Choose a sample role.'},{status:400});
     path = 'login';
     options = {...jsonPost({email:sampleAccounts[role].email,password}),headers:{...options.headers,'Content-Type':'application/json'}};
-  } else if (path === 'register' && options.method === 'POST') {
-    const invalid = safeRegistration(options);
-    if (invalid) return invalid;
   }
   sqlite ??= globalThis.initSqlJs({locateFile:file => new URL('vendor/' + file,import.meta.url).href});
   const SQL = await sqlite;

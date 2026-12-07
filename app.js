@@ -111,7 +111,7 @@ function render(content) {
   const notice = state.notice ? `<div class="callout ${state.noticeTone}" role="${state.noticeTone === 'error' ? 'alert' : 'status'}">${esc(state.notice)}</div>` : '';
   const main = `<main id="main-content" tabindex="-1" class="${user ? 'app-page' : 'public-page'}"><div id="notice" class="notice-wrap">${notice}</div>${content}</main>`;
   const openTab = embedded ? '<a href="#home" target="_blank" rel="noopener noreferrer">Open in a new tab</a>' : '';
-  const footer = `<footer class="footer"><div class="footer-inner"><small>LureLogic · CSIT 416 Team Project · Classroom data stays in this browser</small><div class="actions"><a href="#resources">Public resources</a>${openTab}</div></div></footer>`;
+  const footer = `<footer class="footer"><div class="footer-inner"><small>LureLogic · Data is saved in this browser</small><div class="actions"><a href="#resources">Public resources</a>${openTab}</div></div></footer>`;
   root.innerHTML = `<div class="shell">${top}${user ? `<div class="workspace">${navSide()}${main}</div>` : main}${footer}</div>`;
 }
 
@@ -196,7 +196,7 @@ function demoEntries({entries,total,checkedAt}) {
 }
 
 function databaseDemo(model, isAdmin) {
-  return `${heading('Classroom database demo','Submit a challenge answer, then find its record in the database. This page shows fictional challenge activity from your browser for up to 24 hours.','Data and access')}
+  return `${heading('Database activity','View challenge answers saved in this browser in the past 24 hours.','Data and access')}
     ${demoEntries(model)}
     <div class="grid two db-explain">
       ${panel(`<h2>How a row gets saved</h2><ol class="db-steps">
@@ -263,19 +263,19 @@ function auth(page) {
   const register = page !== 'signin';
   const setup = page === 'setup';
   const title = setup ? 'Set up administrator' : register ? 'Create your account' : 'Sign in';
-  const description = setup ? 'Use your one-time setup key to create the administrator account.' : register ? 'Create a fictional learner account. Your entries stay in this browser.' : 'Choose a sample role or sign in with a fictional classroom account.';
+  const description = setup ? 'Enter your one-time setup key to create the administrator account.' : '';
   const getName = (name, label) => field(name, label, { hint:'2–15 characters. Letters and one hyphen are allowed.', extra:`maxlength="15" autocomplete="${name === 'first' ? 'given-name' : 'family-name'}"` });
   return `<div class="auth">${heading(title, description)}
     ${panel(form(page, `
       ${setup ? field('setup','One-time setup key',{type:'password',extra:'autocomplete="off" maxlength="128"'}) : ''}
       ${register ? `<div class="grid two">${getName('first','First name')}${getName('last','Last name')}</div>` : ''}
-      ${field('email','Classroom email address',{type:'email',placeholder:'name@example.test',hint:'Use an example address for this demo.',extra:'autocomplete="off" maxlength="254"'})}
-      ${register ? field('phone','Sample phone number',{type:'tel',value:'(201) -555- 0142',hint:'Use this sample number for the exercise.',extra:'autocomplete="off" maxlength="24"'}) : ''}
-      ${field('password','Classroom password',{type:'password',hint:'Choose a password just for this exercise.',extra:`maxlength="128" autocomplete="${register ? 'new-password' : 'current-password'}"${register ? ' data-password' : ''}`})}
+      ${field('email','Email address',{type:'email',extra:'autocomplete="email" maxlength="254"'})}
+      ${register ? field('phone','Phone number',{type:'tel',placeholder:'(201) 555-0142',hint:'Enter a 10-digit phone number.',extra:'autocomplete="tel" maxlength="24"'}) : ''}
+      ${field('password','Password',{type:'password',extra:`maxlength="128" autocomplete="${register ? 'new-password' : 'current-password'}"${register ? ' data-password' : ''}`})}
       ${register ? `<ul class="rules">${passRules.map(([label], index) => `<li data-password-rule="${index}">${label}</li>`).join('')}</ul>` : ''}
       <div class="form-end">${button(register ? (setup ? 'Create administrator' : 'Create account') : 'Sign in')}</div>
     `, 'novalidate'))}
-    ${page === 'signin' ? panel(`<h2>Sample accounts</h2><p>Try either role using the built-in classroom accounts.</p><div class="actions">
+    ${page === 'signin' ? panel(`<h2>Try LureLogic</h2><div class="actions">
       ${button('Demo learner','','type="button" data-action="sample-role" data-role="learner"')}
       ${button('Demo administrator','secondary','type="button" data-action="sample-role" data-role="admin"')}</div>`,'auth-next') : ''}
     <p class="auth-next">${register ? 'Already have an account? <a href="#signin">Sign in</a>' : 'New to LureLogic? <a href="#register">Create an account</a>'}</p></div>`;
